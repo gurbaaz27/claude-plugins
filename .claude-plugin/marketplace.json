@@ -1,0 +1,11 @@
+{
+  "name": "gurbaaz27",
+  "owner": { "name": "gurbaaz27" },
+  "plugins": [
+    {
+      "name": "turn-meter",
+      "source": "./plugins/turn-meter",
+      "description": "Shows token speed (tps) and estimated time left at the right of the prompt footer while Claude works"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# Type declarations Claude Code lays beside a mod each time it loads it
+.claude-plugin/types/
+.DS_Store

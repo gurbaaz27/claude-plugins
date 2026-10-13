@@ -1,0 +1,7 @@
+{
+  "name": "turn-meter",
+  "version": "0.1.0",
+  "description": "Shows token speed (tps) and estimated time left at the right of the prompt footer while Claude works",
+  "author": { "name": "gurbaaz27" },
+  "types": "./types/index.d.ts"
+}

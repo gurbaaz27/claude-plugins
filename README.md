@@ -1,0 +1,30 @@
+# claude-plugins
+
+My Claude Code plugins.
+
+## Install
+
+At the prompt of a Claude Code terminal session:
+
+```
+/plugin install turn-meter --marketplace gurbaaz27/claude-plugins
+```
+
+Answer `y` to add the marketplace, then pick a scope (user scope loads it in every session).
+
+## Plugins
+
+### turn-meter
+
+Shows token speed and an estimate of the time left at the right of the prompt footer, e.g. `42 tps · ~2m 10s left`. The values stay after a turn ends, until the next one starts.
+
+- **tps** is estimated live from the streamed characters, then replaced by the API's own output token count over the streaming time when each response finishes. Only the main conversation is measured, not subagents.
+- **time left** is a guess from your own history: the median time remaining among your past turns (the last 200 are kept) that ran at least as long as the current one. It reads `eta ?` until three such turns exist.
+
+## Developing
+
+```
+claude --plugin-dir plugins/turn-meter      # run a plugin from this checkout
+claude plugin validate plugins/turn-meter
+claude plugin test plugins/turn-meter
+```
