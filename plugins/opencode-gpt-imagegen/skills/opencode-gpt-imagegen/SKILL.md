@@ -182,8 +182,28 @@ stray text or the cropped subject that makes it unusable.
 
 ## Auth
 
-The key comes from `OPENCODE_GO_API_KEY`, falling back to opencode's own
-`~/.local/share/opencode/auth.json`.
+The key comes from `OPENCODE_GO_API_KEY`. If that is unset, the script reads
+the auth files a signed-in client leaves behind, in this order:
+
+1. `~/.local/share/opencode/auth.json` — opencode's own, written by `/connect`
+   (`$XDG_DATA_HOME` is honoured if set)
+2. `~/.pi/agent/auth.json` — pi's agent store
+
+Both hold the same shape, and the key is taken from `opencode-go.key`:
+
+```json
+{
+  "opencode-go": {
+    "type": "api_key",
+    "key": "oc_sk_..."
+  }
+}
+```
+
+The first file that has a non-empty key wins, so a missing or malformed file is
+skipped rather than fatal. If the user has signed in with pi rather than
+opencode, that second path is the one that will have the key — check it before
+concluding there is no key.
 
 If the script exits **3** with an auth error, work through these in order:
 
@@ -195,8 +215,10 @@ If the script exits **3** with an auth error, work through these in order:
    works too.
 2. **The key expired.** Signing in again will *not* renew it; a new one has to
    be created in the OpenCode Console and the export updated.
-3. **There is no key.** Set `OPENCODE_GO_API_KEY`, or run `/connect` inside
-   opencode to populate `auth.json`.
+3. **There is no key.** The error names every path it looked in. Set
+   `OPENCODE_GO_API_KEY`, or sign in with a client that writes one of those
+   files — `/connect` inside opencode, or pi's own sign-in for
+   `~/.pi/agent/auth.json`.
 
 Never print the key to confirm it — test for presence (`${VAR:+set}`) instead.
 

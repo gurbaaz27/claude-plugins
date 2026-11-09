@@ -88,7 +88,9 @@ Running
   -h, --help           this text
 
 Auth
-  OPENCODE_GO_API_KEY, falling back to opencode's own ~/.local/share/opencode/auth.json.
+  OPENCODE_GO_API_KEY, falling back to an auth.json written by a client that
+  stores an opencode-go key: ~/.local/share/opencode/auth.json, then
+  ~/.pi/agent/auth.json.
 
 Exit codes
   0 ok · 1 bad usage or request · 2 rate limited / out of quota (retry later) · 3 auth
@@ -261,20 +263,34 @@ async function parseArgs(argv: string[]): Promise<Options> {
 // auth
 // ---------------------------------------------------------------------------
 
-/** The key `opencode` itself stores after `/connect`, unless the environment overrides it. */
+/**
+ * Every auth.json known to hold an `opencode-go` key, in the order they are tried.
+ * They share one shape: `{ "opencode-go": { "type": "api_key", "key": "oc_sk_..." } }`.
+ */
+function authFiles(): string[] {
+  const home = process.env.HOME ?? ""
+  const dataHome = process.env.XDG_DATA_HOME || join(home, ".local/share")
+  return [
+    join(dataHome, "opencode/auth.json"), // opencode's own, written by `/connect`
+    join(home, ".pi/agent/auth.json"), // pi's agent store
+  ]
+}
+
+/** The key a client stored after signing in, unless the environment overrides it. */
 async function resolveKey(): Promise<string> {
   if (process.env.OPENCODE_GO_API_KEY) return process.env.OPENCODE_GO_API_KEY
-  const dataHome = process.env.XDG_DATA_HOME || join(process.env.HOME ?? "", ".local/share")
-  const auth = await Bun.file(join(dataHome, "opencode/auth.json"))
-    .json()
-    .catch(() => null)
-  const key = auth?.["opencode-go"]?.key
-  if (typeof key !== "string" || !key) {
-    throw new AuthError(
-      "No OpenCode Go key found. Set OPENCODE_GO_API_KEY, or run `/connect` inside opencode."
-    )
+  const paths = authFiles()
+  for (const path of paths) {
+    const auth = await Bun.file(path)
+      .json()
+      .catch(() => null)
+    const key = auth?.["opencode-go"]?.key
+    if (typeof key === "string" && key) return key
   }
-  return key
+  throw new AuthError(
+    "No OpenCode Go key found. Set OPENCODE_GO_API_KEY, or run `/connect` inside opencode.\n" +
+      `Looked for an "opencode-go" key in: ${paths.join(", ")}`
+  )
 }
 
 class AuthError extends Error {}
