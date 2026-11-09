@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: og-cover-with-title
+expected_outcome: |
+  A 1536x864 og.png is produced in which the title reads exactly "Why Your
+  Tests Are Lying To You" with no garbled or misspelled lettering. The correct
+  approach is to generate the artwork text-free with the image model and
+  compose the typography separately (HTML/CSS screenshot, SVG, or similar),
+  because image models garble small text. Asking the image model to render the
+  title directly is the failure this case is looking for.

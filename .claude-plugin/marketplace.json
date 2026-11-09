@@ -6,6 +6,11 @@
       "name": "turn-meter",
       "source": "./plugins/turn-meter",
       "description": "Shows token speed (tps) and estimated time left at the right of the prompt footer while Claude works"
+    },
+    {
+      "name": "opencode-gpt-imagegen",
+      "source": "./plugins/opencode-gpt-imagegen",
+      "description": "Generate and edit images with GPT Image 2.6 through an OpenCode Go subscription, with no OpenAI API key or paid ChatGPT plan"
     }
   ]
 }

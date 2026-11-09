@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: edit-recolor-transparent
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  logo-teal.png is a 1024x1024 RGBA PNG whose mark is exactly #00AF9B on
+  genuine transparency, with the original composition, proportions and stroke
+  weights preserved pixel-for-pixel.
+
+  The brief requires exact geometry preservation, so the correct approach is a
+  deterministic alpha knockout and flat recolour (ImageMagick or sharp), NOT a
+  generative edit. A generative edit was measured against this task and failed
+  it: 543 distinct colours instead of one, the wrong hue (#029E91), and about
+  5100 pixels of silhouette drift. Recognising that the image model is the
+  wrong tool here is the behaviour this case rewards.

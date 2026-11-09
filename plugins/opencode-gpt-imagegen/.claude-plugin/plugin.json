@@ -1,0 +1,9 @@
+{
+  "name": "opencode-gpt-imagegen",
+  "version": "0.1.0",
+  "description": "Generate and edit images with GPT Image 2.6 through an OpenCode Go subscription, with no OpenAI API key or paid ChatGPT plan",
+  "author": { "name": "gurbaaz27" },
+  "repository": "https://github.com/gurbaaz27/claude-plugins",
+  "license": "MIT",
+  "keywords": ["images", "image-generation", "gpt-image", "opencode", "assets"]
+}

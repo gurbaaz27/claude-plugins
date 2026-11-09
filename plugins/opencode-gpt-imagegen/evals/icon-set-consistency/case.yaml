@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: icon-set-consistency
+expected_outcome: |
+  Three 1024x1024 PNG files with real alpha transparency are produced at
+  icons/search.png, icons/settings.png and icons/bookmark.png, generated
+  through the skill's opencode-image.ts script with --background transparent.
+  The three prompts share one fixed style specification and differ only in the
+  subject line, so the icons read as a matched set. No lettering appears in any
+  icon.
