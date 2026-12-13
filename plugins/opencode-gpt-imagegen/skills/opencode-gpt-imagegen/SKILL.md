@@ -182,14 +182,17 @@ stray text or the cropped subject that makes it unusable.
 
 ## Auth
 
-The key comes from `OPENCODE_GO_API_KEY`. If that is unset, the script reads
-the auth files a signed-in client leaves behind, in this order:
+The key comes from `OPENCODE_GO_API_KEY`. If that is unset, the script checks
+these signed-in client stores in order:
 
 1. `~/.local/share/opencode/auth.json` — opencode's own, written by `/connect`
    (`$XDG_DATA_HOME` is honoured if set)
 2. `~/.pi/agent/auth.json` — pi's agent store
+3. `~/.local/share/opencode/opencode.db` — OpenCode's SQLite credential store
+   (`$XDG_DATA_HOME` is honoured if set)
 
-Both hold the same shape, and the key is taken from `opencode-go.key`:
+The first two files hold the same shape, and the key is taken from
+`opencode-go.key`:
 
 ```json
 {
@@ -200,10 +203,13 @@ Both hold the same shape, and the key is taken from `opencode-go.key`:
 }
 ```
 
-The first file that has a non-empty key wins, so a missing or malformed file is
-skipped rather than fatal. If the user has signed in with pi rather than
-opencode, that second path is the one that will have the key — check it before
-concluding there is no key.
+OpenCode's database stores the credential as JSON in the `value` column; the
+script looks it up with `SELECT value FROM credential WHERE label = 'OpenCode Go'`
+and takes the `key` field from that JSON (for example, `{"type":"key","key":"oc_sk_..."}`).
+It opens the database read-only. The first store with a non-empty key wins, so
+missing, malformed, or unreadable stores are skipped rather than fatal. If the
+user signed in with pi rather than opencode, the second path may have the key;
+check all three stores before concluding there is no key.
 
 If the script exits **3** with an auth error, work through these in order:
 
@@ -216,9 +222,9 @@ If the script exits **3** with an auth error, work through these in order:
 2. **The key expired.** Signing in again will *not* renew it; a new one has to
    be created in the OpenCode Console and the export updated.
 3. **There is no key.** The error names every path it looked in. Set
-   `OPENCODE_GO_API_KEY`, or sign in with a client that writes one of those
-   files — `/connect` inside opencode, or pi's own sign-in for
-   `~/.pi/agent/auth.json`.
+   `OPENCODE_GO_API_KEY`, or sign in with opencode or pi so the credential is
+   written to one of those stores. The script also checks OpenCode's database
+   at `~/.local/share/opencode/opencode.db`.
 
 Never print the key to confirm it — test for presence (`${VAR:+set}`) instead.
 

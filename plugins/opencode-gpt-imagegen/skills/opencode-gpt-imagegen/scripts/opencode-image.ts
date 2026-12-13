@@ -18,6 +18,7 @@
 
 import { basename, dirname, extname, join } from "node:path"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { Database } from "bun:sqlite"
 
 const ENDPOINT = "https://opencode.ai/inference/go/v1/responses"
 
@@ -90,7 +91,7 @@ Running
 Auth
   OPENCODE_GO_API_KEY, falling back to an auth.json written by a client that
   stores an opencode-go key: ~/.local/share/opencode/auth.json, then
-  ~/.pi/agent/auth.json.
+  ~/.pi/agent/auth.json, then ~/.local/share/opencode/opencode.db.
 
 Exit codes
   0 ok · 1 bad usage or request · 2 rate limited / out of quota (retry later) · 3 auth
@@ -264,32 +265,60 @@ async function parseArgs(argv: string[]): Promise<Options> {
 // ---------------------------------------------------------------------------
 
 /**
- * Every auth.json known to hold an `opencode-go` key, in the order they are tried.
+ * Auth files known to hold an `opencode-go` key, in the order they are tried.
  * They share one shape: `{ "opencode-go": { "type": "api_key", "key": "oc_sk_..." } }`.
  */
-function authFiles(): string[] {
+function authPaths(): { files: string[]; database: string } {
   const home = process.env.HOME ?? ""
   const dataHome = process.env.XDG_DATA_HOME || join(home, ".local/share")
-  return [
-    join(dataHome, "opencode/auth.json"), // opencode's own, written by `/connect`
-    join(home, ".pi/agent/auth.json"), // pi's agent store
-  ]
+  return {
+    files: [
+      join(dataHome, "opencode/auth.json"), // opencode's own, written by `/connect`
+      join(home, ".pi/agent/auth.json"), // pi's agent store
+    ],
+    database: join(dataHome, "opencode/opencode.db"), // OpenCode's credential store
+  }
+}
+
+/** Read the Go API key stored as JSON in OpenCode's credential database. */
+async function keyFromDatabase(path: string): Promise<string | null> {
+  if (!(await Bun.file(path).exists())) return null
+  try {
+    const db = new Database(path, { readonly: true, create: false })
+    try {
+      const row = db
+        .query("SELECT value FROM credential WHERE label = ?")
+        .get("OpenCode Go") as { value?: unknown } | null
+      if (typeof row?.value !== "string") return null
+      const credential = JSON.parse(row.value)
+      const key = credential?.key
+      return typeof key === "string" && key ? key : null
+    } finally {
+      db.close()
+    }
+  } catch {
+    // Missing table, invalid database, or unreadable file: continue to auth error.
+    return null
+  }
 }
 
 /** The key a client stored after signing in, unless the environment overrides it. */
 async function resolveKey(): Promise<string> {
   if (process.env.OPENCODE_GO_API_KEY) return process.env.OPENCODE_GO_API_KEY
-  const paths = authFiles()
-  for (const path of paths) {
+  const { files, database } = authPaths()
+  for (const path of files) {
     const auth = await Bun.file(path)
       .json()
       .catch(() => null)
     const key = auth?.["opencode-go"]?.key
     if (typeof key === "string" && key) return key
   }
+  const databaseKey = await keyFromDatabase(database)
+  if (databaseKey) return databaseKey
+
   throw new AuthError(
-    "No OpenCode Go key found. Set OPENCODE_GO_API_KEY, or run `/connect` inside opencode.\n" +
-      `Looked for an "opencode-go" key in: ${paths.join(", ")}`
+    "No OpenCode Go key found. Set OPENCODE_GO_API_KEY, or sign in with opencode or pi.\n" +
+      `Looked for an "opencode-go" key in: ${[...files, database].join(", ")}`
   )
 }
 
