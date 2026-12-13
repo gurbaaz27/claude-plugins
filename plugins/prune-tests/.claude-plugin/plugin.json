@@ -1,0 +1,6 @@
+{
+  "name": "prune-tests",
+  "version": "0.1.0",
+  "description": "Delete low-value tests, justify every survivor, and report before/after test count and runtime",
+  "author": { "name": "gurbaaz27" }
+}

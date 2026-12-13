@@ -11,6 +11,11 @@
       "name": "opencode-gpt-imagegen",
       "source": "./plugins/opencode-gpt-imagegen",
       "description": "Generate and edit images with GPT Image 2.6 through an OpenCode Go subscription, with no OpenAI API key or paid ChatGPT plan"
+    },
+    {
+      "name": "prune-tests",
+      "source": "./plugins/prune-tests",
+      "description": "Delete low-value tests, justify every survivor, and report before/after test count and runtime"
     }
   ]
 }

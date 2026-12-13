@@ -9,6 +9,7 @@ At the prompt of a Claude Code terminal session:
 ```
 /plugin install turn-meter --marketplace gurbaaz27/claude-plugins
 /plugin install opencode-gpt-imagegen --marketplace gurbaaz27/claude-plugins
+/plugin install prune-tests --marketplace gurbaaz27/claude-plugins
 ```
 
 Answer `y` to add the marketplace, then pick a scope (user scope loads it in every session).
@@ -31,6 +32,10 @@ It ships the generation script, a set-normaliser that makes independently genera
 Needs: [bun](https://bun.sh) to run the generation script, [uv](https://docs.astral.sh/uv/) for the normaliser, and ImageMagick for the deterministic pixel work the skill prefers over a generative edit.
 
 Auth: set `OPENCODE_GO_API_KEY`, or sign in with `/connect` inside opencode so the skill can read `~/.local/share/opencode/auth.json`. Put the export in `~/.zshenv` rather than `~/.zshrc` — non-interactive shells never read `~/.zshrc`, and the key would be invisible to the script.
+
+### prune-tests
+
+A skill that deletes low-value tests instead of rewriting them: snapshots, "renders without crashing", copy and class name checks, "was it called" assertions, over-mocked tests, tests of trivial code and duplicates of the same path. Every test left has to name the specific bug it would catch, and you get the before/after test count and runtime.
 
 ## Developing
 
